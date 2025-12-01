@@ -1,6 +1,5 @@
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -8,6 +7,7 @@ from slotmachine_logic import play_round, stats
 
 app = FastAPI(title="Slot Machine API (Advanced Mode)")
 
+# Serve React static assets
 app.mount("/assets", StaticFiles(directory="dist/assets"), name="assets")
 
 app.add_middleware(
@@ -50,11 +50,7 @@ def rules():
 def get_stats():
     return stats
 
-@app.get("/")
-def root():
-    return {"status": "ok", "message": "Slot Machine API (Advanced Mode) Running"}
-
+# IMPORTANT: Catch-all route to serve React frontend
 @app.get("/{full_path:path}")
 def serve_frontend(full_path: str):
     return FileResponse("dist/index.html")
-
